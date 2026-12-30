@@ -2,9 +2,22 @@ document.addEventListener("DOMContentLoaded", () => {
   const searchForm = document.getElementById("search-form");
   const searchInput = document.getElementById("search-input");
   const resultsDiv = document.getElementById("results");
-  const menuSection = document.getElementById('menu');
+  const menuSection = document.getElementById("menu");
+
+  if (!searchForm || !searchInput || !resultsDiv) {
+    console.error("Food search page is missing required form, input, or results elements.");
+    return;
+  }
+
+  function showMessage(message) {
+    const paragraph = document.createElement("p");
+    paragraph.textContent = message;
+    resultsDiv.replaceChildren(paragraph);
+  }
+
   if (menuSection) {
-    menuSection.addEventListener('click', (ev) => {
+    menuSection.addEventListener("click", (ev) => {
+      if (!(ev.target instanceof Element)) return;
       const card = ev.target.closest('.card');
       if (!card) return;
       const nameEl = card.querySelector('.name');
@@ -21,10 +34,15 @@ document.addEventListener("DOMContentLoaded", () => {
 
     const img = document.createElement("img");
     img.className = "food-img";
-    img.src = item.imageUrl || item.image_url || "/images/default-food.png";
     img.alt = item.name || "food";
     img.loading = "lazy";
-    img.addEventListener("error", () => { img.src = "/images/default-food.png"; });
+    const imageUrl = item.imageUrl || item.image_url;
+    if (imageUrl) {
+      img.src = imageUrl;
+      img.addEventListener("error", () => { img.hidden = true; }, { once: true });
+    } else {
+      img.hidden = true;
+    }
 
     const info = document.createElement("div");
     info.className = "food-info";
@@ -55,11 +73,11 @@ document.addEventListener("DOMContentLoaded", () => {
     e.preventDefault();
     const query = searchInput.value.trim();
     if (!query) {
-      resultsDiv.innerHTML = "<p>Please enter a food name.</p>";
+      showMessage("Please enter a food name.");
       return;
     }
 
-    resultsDiv.innerHTML = "<p>Loading...</p>";
+    showMessage("Loading...");
 
     try {
       const res = await fetch(`/api/fooditem/search?query=${encodeURIComponent(query)}`, {
@@ -74,17 +92,21 @@ document.addEventListener("DOMContentLoaded", () => {
       const data = await res.json();
       const items = Array.isArray(data) ? data : (data ? [data] : []);
 
-      resultsDiv.innerHTML = "";
+      resultsDiv.replaceChildren();
       if (items.length === 0) {
-        resultsDiv.innerHTML = "<p>No results found.</p>";
+        showMessage("No results found.");
         return;
       }
 
       items.forEach(item => resultsDiv.appendChild(renderItem(item)));
     } catch (err) {
       console.error("Error fetching data:", err);
-      resultsDiv.innerHTML = `<p>Error fetching results. Try again later.</p>
-                              <pre style="white-space:pre-wrap">${err.message}</pre>`;
+      const errorMessage = err instanceof Error ? err.message : String(err);
+      showMessage("Error fetching results. Try again later.");
+      const details = document.createElement("pre");
+      details.style.whiteSpace = "pre-wrap";
+      details.textContent = errorMessage;
+      resultsDiv.appendChild(details);
     }
   });
 });
