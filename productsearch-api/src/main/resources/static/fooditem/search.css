@@ -96,3 +96,34 @@ html,body{height:100%;margin:0;background:var(--bg);font-family:Poppins,system-u
   .card{padding:14px;min-height:72px}
   #search-input{padding:12px}
 }
+.top-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 24px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.top-bar .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+}
+
+.top-bar .brand img {
+  border-radius: 6px;
+}
+
+.top-bar .back-link {
+  color: #cbd5e1;
+  text-decoration: none;
+  font-size: 0.95rem;
+}
+
+.top-bar .back-link:hover {
+  color: #fff;
+}
